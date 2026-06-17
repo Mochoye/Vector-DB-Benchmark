@@ -1,0 +1,10 @@
+pandas
+numpy
+sentence-transformers
+zvec
+faiss-cpu
+chromadb
+matplotlib
+seaborn
+psutil
+tqdm
