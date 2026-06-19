@@ -19,7 +19,7 @@ if "cold_load_s" not in df.columns:
     df["cold_load_s"] = None
 
 # --- fix negative memory delta artifact ---
-df["mem_delta_mb"] = df["mem_delta_mb"].clip(lower=0)
+df["mem_peak_mb"] = df["mem_peak_mb"].clip(lower=0)
 
 sns.set_theme(style="whitegrid")
 COLORS  = {"FAISS": "#4C72B0", "zvec": "#DD8452", "ChromaDB": "#55A868"}
@@ -119,7 +119,7 @@ save_panel(fig, "06_cold_load_500k")
 
 # 7. Memory delta scaling
 fig, ax = plt.subplots(figsize=(6, 4))
-scaling_curve(ax, "mem_delta_mb", "MB", "Memory Delta — Scaling")
+scaling_curve(ax, "mem_peak_mb", "MB", "Memory Delta — Scaling")
 plt.tight_layout()
 save_panel(fig, "07_memory_delta_scaling")
 
@@ -172,7 +172,7 @@ else:
     bar_at_scale(axes[1, 2], "cold_load_s", "Seconds",
                  "Cold Load Time (disk → memory)", fmt=".4f")
 
-scaling_curve(axes[2, 0], "mem_delta_mb", "MB", "Memory Delta — Scaling")
+scaling_curve(axes[2, 0], "mem_peak_mb", "MB", "Memory Delta — Scaling")
 bar_at_scale(axes[2, 1], "disk_mb", "MB", "Disk Footprint", fmt=".2f")
 scaling_curve(axes[2, 2], "recall@10", "Recall@10",
               "Recall@10 vs Brute Force — Scaling", pct_ylim=True)

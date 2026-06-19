@@ -20,8 +20,13 @@ def build(embeddings: np.ndarray, ids: list[str]):
         for i in range(len(embeddings))
     ]
     BATCH_SIZE = 1024
-    for start in range(0, len(docs), BATCH_SIZE):
-        col.insert(docs[start : start + BATCH_SIZE])
+    for start in range(0, len(embeddings), BATCH_SIZE):
+        batch_docs = [
+            zvec.Doc(id=ids[i], vectors={"embedding": embeddings[i].tolist()})
+            for i in range(start, min(start + BATCH_SIZE, len(embeddings)))
+        ]
+        col.insert(batch_docs)
+        del batch_docs
 
     
     return col

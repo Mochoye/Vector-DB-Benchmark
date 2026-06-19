@@ -1,3 +1,4 @@
+import gc
 import time, os, sys
 import numpy as np
 import pandas as pd
@@ -53,7 +54,8 @@ def bench_one(name, build_fn, query_fn, load_fn, disk_fn,
         lats.append((time.perf_counter() - t0) * 1000)
         gt_str = [str(x) for x in gt_indices[i].tolist()]
         recs.append(recall([str(p) for p in pred_ids], gt_str))
-
+    
+    
     lats    = np.array(lats)
     mean_ms = lats.mean()
 
@@ -71,8 +73,10 @@ def bench_one(name, build_fn, query_fn, load_fn, disk_fn,
         "qps":          round(1000 / mean_ms),
         "recall@10":    round(np.mean(recs), 4),
     }
-    
+
+
 def run_all():
+    
     os.makedirs("results", exist_ok=True)
     all_rows = []
 
@@ -125,10 +129,10 @@ def run_all():
         # ChromaDB
         row = bench_one(
             name="ChromaDB",
-            build_fn=lambda e: index_chroma.build(e, doc_ids),
+            build_fn=lambda e: index_chroma.build(e, doc_ids, scale=scale),
             query_fn=lambda idx, v, k: index_chroma.query(idx, v, k),
-            load_fn=index_chroma.load,
-            disk_fn=index_chroma.disk_size_mb,
+            load_fn=lambda: index_chroma.load(scale=scale),
+            disk_fn=lambda: index_chroma.disk_size_mb(scale=scale),
             embeddings=embeddings, query_vecs=query_vecs, gt_indices=gt
         )
         row["scale"] = scale; row["n"] = n
